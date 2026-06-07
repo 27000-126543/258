@@ -47,7 +47,7 @@ router.post('/register', async (req, res) => {
     const user = await prisma.user.create({
       data: {
         email: data.email,
-        password: hashedPassword,
+        passwordHash: hashedPassword,
         name: data.name,
         phone: data.phone,
         role: data.role,
