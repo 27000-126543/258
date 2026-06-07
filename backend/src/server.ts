@@ -12,6 +12,7 @@ import transactionRoutes from './routes/transactions';
 import insuranceRoutes from './routes/insurance';
 import notificationRoutes from './routes/notifications';
 import adminRoutes from './routes/admin';
+import { startCronJobs } from './utils/cronJobs';
 
 const app = express();
 const server = http.createServer(app);
@@ -52,4 +53,5 @@ const PORT = process.env.PORT || 3001;
 
 server.listen(PORT, () => {
   console.log(`宠物管理平台后端服务运行在端口 ${PORT}`);
+  startCronJobs();
 });

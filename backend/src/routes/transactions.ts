@@ -187,7 +187,7 @@ router.put('/transactions/:id/approve', requireRoles('ADMIN'), async (req: AuthR
     transaction.buyerId,
     'TRANSACTION_APPROVED',
     '交易已通过审批',
-    `您的交易 #${transactionId} 已通过管理员审批',
+    '您的交易 #' + transactionId + ' 已通过管理员审批',
     transactionId,
     'TRANSACTION'
   );
@@ -196,7 +196,7 @@ router.put('/transactions/:id/approve', requireRoles('ADMIN'), async (req: AuthR
     transaction.sellerId,
     'TRANSACTION_APPROVED',
     '交易已通过审批',
-    `您的交易 #${transactionId} 已通过管理员审批`,
+    '您的交易 #' + transactionId + ' 已通过管理员审批',
     transactionId,
     'TRANSACTION'
   );

@@ -27,7 +27,7 @@ router.get('/orders', async (req: AuthRequest, res) => {
     where: { customerId: userId },
     include: {
       pet: { select: { id: true, name: true } },
-      provider: { include: { user: { select: { name: true, phone: true } } },
+      provider: { include: { user: { select: { name: true, phone: true } } } },
     },
     orderBy: { scheduledDate: 'desc' },
   });
@@ -100,7 +100,7 @@ router.post('/orders', requireRoles('OWNER'), async (req: AuthRequest, res) => {
       },
       include: {
         pet: true,
-        provider: { include: { user: { select: { name: true, phone: true } } },
+        provider: { include: { user: { select: { name: true, phone: true } } } },
       },
     });
 

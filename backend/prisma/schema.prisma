@@ -133,6 +133,7 @@ model User {
   notifications   Notification[]
   sentMessages    Message[] @relation("Sender")
   receivedMessages Message[] @relation("Receiver")
+  insurancePolicies InsurancePolicy[]
 }
 
 model ServiceProvider {
@@ -179,6 +180,10 @@ model Pet {
   matingRequestsAsFemale MatingRequest[] @relation("FemalePet")
   listings        Listing[]
   medicalRecords  MedicalRecord[]
+  consultations   Consultation[]
+  serviceOrders   ServiceOrder[]
+  insurancePolicies InsurancePolicy[]
+  reimbursements  Reimbursement[]
 }
 
 model Vaccination {
@@ -371,6 +376,7 @@ model InsurancePolicy {
   endDate         DateTime
   isActive        Boolean   @default(true)
   createdAt       DateTime  @default(now())
+  reimbursements  Reimbursement[]
 }
 
 model Reimbursement {
