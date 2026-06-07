@@ -1,1 +1,345 @@
 generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              Int       @id @default(autoincrement())
+  email           String    @unique
+  passwordHash    String
+  name            String
+  phone           String?
+  avatar          String?
+  role            String    @default("OWNER")
+  creditScore     Int       @default(100)
+  address         String?
+  city            String?
+  region          String?
+  latitude        Float?
+  longitude       Float?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  pets            Pet[]
+  consultationsAsOwner Consultation[] @relation("ConsultationOwner")
+  consultationsAsVet Consultation[] @relation("ConsultationVet")
+  serviceOrders   ServiceOrder[]
+  serviceProvider ServiceProvider?
+  listings        Listing[]
+  buyTransactions Transaction[] @relation("Buyer")
+  sellTransactions Transaction[] @relation("Seller")
+  reimbursements  Reimbursement[]
+  medicalRecordsAsVet MedicalRecord[] @relation("RecordVet")
+  notifications   Notification[]
+  sentMessages    Message[] @relation("Sender")
+  receivedMessages Message[] @relation("Receiver")
+  insurancePolicies InsurancePolicy[]
+}
+
+model ServiceProvider {
+  id              Int       @id @default(autoincrement())
+  userId          Int       @unique
+  user            User      @relation(fields: [userId], references: [id])
+  serviceTypes    String    @default("BATH")
+  rating          Float     @default(5.0)
+  totalOrders     Int       @default(0)
+  workingHours    String?
+  createdAt       DateTime  @default(now())
+  orders          ServiceOrder[]
+}
+
+model Pet {
+  id              Int       @id @default(autoincrement())
+  ownerId         Int
+  owner           User      @relation(fields: [ownerId], references: [id])
+  name            String
+  species         String
+  breed           String
+  gender          String
+  birthDate       DateTime
+  weight          Float?
+  color           String?
+  avatar          String?
+  pedigreeCertUrl String?
+  healthScore     Int       @default(100)
+  status          String    @default("HEALTHY")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  vaccinations    Vaccination[]
+  checkups        Checkup[]
+  healthRecords   HealthRecord[]
+  matingRequestsAsMale MatingRequest[] @relation("MalePet")
+  matingRequestsAsFemale MatingRequest[] @relation("FemalePet")
+  listings        Listing[]
+  medicalRecords  MedicalRecord[]
+  consultations   Consultation[]
+  serviceOrders   ServiceOrder[]
+  geneProfile     GeneProfile?
+  insurancePolicies InsurancePolicy[]
+  reimbursements  Reimbursement[]
+}
+
+model Vaccination {
+  id              Int       @id @default(autoincrement())
+  petId           Int
+  pet             Pet       @relation(fields: [petId], references: [id])
+  vaccineName     String
+  scheduledDate   DateTime
+  completedDate   DateTime?
+  status          String    @default("PENDING")
+  administeredBy  String?
+  nextDueDate     DateTime?
+  reminderSent    Boolean   @default(false)
+  notes           String?
+  createdAt       DateTime  @default(now())
+}
+
+model Checkup {
+  id              Int       @id @default(autoincrement())
+  petId           Int
+  pet             Pet       @relation(fields: [petId], references: [id])
+  checkupType     String
+  scheduledDate   DateTime
+  completedDate   DateTime?
+  status          String    @default("PENDING")
+  veterinarian    String?
+  weight          Float?
+  temperature     Float?
+  heartRate       Int?
+  findings        String?
+  recommendations String?
+  reminderSent    Boolean   @default(false)
+  nextDueDate     DateTime?
+  createdAt       DateTime  @default(now())
+}
+
+model HealthRecord {
+  id              Int       @id @default(autoincrement())
+  petId           Int
+  pet             Pet       @relation(fields: [petId], references: [id])
+  recordType      String
+  symptoms        String?
+  diagnosis       String?
+  treatment       String?
+  veterinarian    String?
+  attachments     String?
+  createdAt       DateTime  @default(now())
+}
+
+model GeneProfile {
+  id              Int       @id @default(autoincrement())
+  petId           Int       @unique
+  pet             Pet       @relation(fields: [petId], references: [id])
+  bloodline       String
+  geneticMarkers  String
+  diseaseRisk     String
+  compatibilityScore Float  @default(0)
+  createdAt       DateTime  @default(now())
+}
+
+model MatingRequest {
+  id              Int       @id @default(autoincrement())
+  requesterId     Int
+  malePetId       Int
+  femalePetId     Int
+  malePet         Pet       @relation("MalePet", fields: [malePetId], references: [id])
+  femalePet       Pet       @relation("FemalePet", fields: [femalePetId], references: [id])
+  status          String    @default("PENDING")
+  matchScore      Float
+  suggestedDates  String
+  confirmedDate   DateTime?
+  notes           String?
+  createdAt       DateTime  @default(now())
+}
+
+model Consultation {
+  id              Int       @id @default(autoincrement())
+  ownerId         Int
+  vetId           Int?
+  petId           Int
+  pet             Pet       @relation(fields: [petId], references: [id])
+  owner           User      @relation("ConsultationOwner", fields: [ownerId], references: [id])
+  vet             User?     @relation("ConsultationVet", fields: [vetId], references: [id])
+  symptoms        String
+  diagnosis       String?
+  prescription    String?
+  status          String    @default("PENDING")
+  isDifficultCase Boolean   @default(false)
+  referralReason  String?
+  chatMessages    ConsultationMessage[]
+  medicalRecords  MedicalRecord[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model ConsultationMessage {
+  id              Int       @id @default(autoincrement())
+  consultationId  Int
+  consultation    Consultation @relation(fields: [consultationId], references: [id])
+  senderId        Int
+  message         String
+  attachments     String?
+  createdAt       DateTime  @default(now())
+}
+
+model MedicalRecord {
+  id              Int       @id @default(autoincrement())
+  petId           Int
+  pet             Pet       @relation(fields: [petId], references: [id])
+  consultationId  Int?
+  consultation    Consultation? @relation(fields: [consultationId], references: [id])
+  vetId           Int?
+  vet             User?     @relation("RecordVet", fields: [vetId], references: [id])
+  symptoms        String?
+  diagnosis       String
+  treatment       String
+  medications     String?
+  followUpDate    DateTime?
+  attachments     String?
+  isDifficult     Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+}
+
+model ServiceOrder {
+  id              Int       @id @default(autoincrement())
+  customerId      Int
+  customer        User      @relation(fields: [customerId], references: [id])
+  petId           Int
+  pet             Pet       @relation(fields: [petId], references: [id])
+  serviceType     String
+  providerId      Int?
+  provider        ServiceProvider? @relation(fields: [providerId], references: [id])
+  scheduledDate   DateTime
+  endDate         DateTime?
+  address         String
+  price           Float
+  status          String    @default("PENDING")
+  timeLocked      Boolean   @default(false)
+  notes           String?
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Listing {
+  id              Int       @id @default(autoincrement())
+  sellerId        Int
+  seller          User      @relation(fields: [sellerId], references: [id])
+  petId           Int
+  pet             Pet       @relation(fields: [petId], references: [id])
+  title           String
+  description     String
+  price           Float
+  suggestedMinPrice Float?
+  suggestedMaxPrice Float?
+  images          String?
+  status          String    @default("ACTIVE")
+  transactions    Transaction[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Transaction {
+  id              Int       @id @default(autoincrement())
+  listingId       Int
+  listing         Listing   @relation(fields: [listingId], references: [id])
+  buyerId         Int
+  sellerId        Int
+  buyer           User      @relation("Buyer", fields: [buyerId], references: [id])
+  seller          User      @relation("Seller", fields: [sellerId], references: [id])
+  price           Float
+  status          String    @default("PENDING_VERIFICATION")
+  contractUrl     String?
+  adminReviewNote String?
+  reviewedById    Int?
+  reviewedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model InsurancePolicy {
+  id              Int       @id @default(autoincrement())
+  userId          Int
+  user            User      @relation(fields: [userId], references: [id])
+  petId           Int
+  pet             Pet       @relation(fields: [petId], references: [id])
+  policyNumber    String    @unique
+  planType        String
+  coveragePercent Int
+  annualLimit     Float
+  remainingLimit  Float
+  startDate       DateTime
+  endDate         DateTime
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  reimbursements  Reimbursement[]
+}
+
+model Reimbursement {
+  id              Int       @id @default(autoincrement())
+  userId          Int
+  user            User      @relation(fields: [userId], references: [id])
+  petId           Int
+  pet             Pet       @relation(fields: [petId], references: [id])
+  policyId        Int
+  policy          InsurancePolicy @relation(fields: [policyId], references: [id])
+  invoiceAmount   Float
+  calculatedPayout Float
+  invoiceUrl      String?
+  medicalRecordUrl String?
+  status          String    @default("SUBMITTED")
+  vetReviewNote   String?
+  reviewedById    Int?
+  reviewedAt      DateTime?
+  payoutTxId      String?
+  paidAt          DateTime?
+  createdAt       DateTime  @default(now())
+}
+
+model Notification {
+  id              Int       @id @default(autoincrement())
+  userId          Int
+  user            User      @relation(fields: [userId], references: [id])
+  type            String
+  title           String
+  message         String
+  relatedId       Int?
+  relatedType     String?
+  isRead          Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+}
+
+model Message {
+  id              Int       @id @default(autoincrement())
+  senderId        Int
+  receiverId      Int
+  sender          User      @relation("Sender", fields: [senderId], references: [id])
+  receiver        User      @relation("Receiver", fields: [receiverId], references: [id])
+  content         String
+  attachments     String?
+  isRead          Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+}
+
+model MonthlyReport {
+  id              Int       @id @default(autoincrement())
+  month           String
+  totalOrders     Int       @default(0)
+  disputeRate     Float     @default(0)
+  totalRevenue    Float     @default(0)
+  breedingCounts  String
+  transactionCounts String
+  mortalityData   String
+  generatedAt     DateTime  @default(now())
+}
+
+model SystemConfig {
+  id              Int       @id @default(autoincrement())
+  key             String    @unique
+  value           String
+  description     String?
+  updatedAt       DateTime  @updatedAt
+}
